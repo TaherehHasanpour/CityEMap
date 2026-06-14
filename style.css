@@ -1,0 +1,749 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  direction: rtl;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- هدر بالای اپ ---------- */
+.app-header {
+  background: white;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.7rem;
+  color: #2c3e50;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  transition: background 0.2s ease;
+}
+
+.icon-btn:active {
+  background: #eef2ff;
+}
+
+.header-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* ---------- محتوای اصلی ---------- */
+.main-content {
+  flex: 1;
+  padding-bottom: 85px;
+}
+
+/* ---------- منوی پایین (مشترک همه صفحات) ---------- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 12px 16px 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  border-top: 1px solid #eef2ff;
+  z-index: 20;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #5b6e8c;
+  transition: all 0.2s;
+  cursor: pointer;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-item i {
+  font-size: 1.5rem;
+  color: #5b6e8c;
+}
+
+.nav-item.active {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.nav-item.active i {
+  color: #2563eb;
+  font-weight: 900;
+}
+
+/* ========================================
+   بخش صفحه اول: نقشه اصلی (Home)
+   ======================================== */
+.map-container {
+  width: 100%;
+  height: 70vh;
+  background: #e0e7ff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.map-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.map-fallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #b9d0f0, #8fb0da);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #1e3a8a;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.map-fallback i {
+  font-size: 3.5rem;
+  margin-bottom: 8px;
+}
+
+.map-label {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  color: white;
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* کارت اطلاعات */
+.info-card {
+  background: white;
+  margin: 20px 18px 18px 18px;
+  padding: 18px 20px;
+  border-radius: 28px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.02),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #edf2f7;
+}
+
+.info-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+}
+
+.info-card p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #334155;
+  margin-top: 6px;
+}
+
+/* بخش احساسات (مشترک صفحه 1 و 2) */
+.emotions-section {
+  margin: 8px 18px 20px 18px;
+}
+
+.emotions-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.emotions-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.emotion-item {
+  flex: 1;
+  min-width: 60px;
+  background: white;
+  border-radius: 28px;
+  padding: 12px 4px;
+  text-align: center;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.03),
+    0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  border: 1px solid #f0f2f5;
+  cursor: pointer;
+}
+
+.emotion-item:hover {
+  transform: translateY(-3px);
+  background: #fefce8;
+  border-color: #ffe5b4;
+}
+
+.emotion-item.selected {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.emotion-item.selected .emotion-label {
+  color: white;
+}
+
+.emotion-emoji {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.emotion-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+/* ========================================
+   بخش صفحه دوم: مسیریابی عاطفی (Navigation)
+   ======================================== */
+.search-card {
+  background: white;
+  margin: 20px 18px 18px 18px;
+  padding: 20px;
+  border-radius: 28px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.02),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #edf2f7;
+}
+
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #334155;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  background: #f8fafc;
+  font-family: inherit;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.mood-section {
+  margin: 8px 18px 20px 18px;
+}
+
+.mood-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mood-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mood-item {
+  flex: 1;
+  min-width: 60px;
+  background: white;
+  border-radius: 28px;
+  padding: 12px 4px;
+  text-align: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+  border: 1px solid #f0f2f5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mood-item.selected {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.mood-item.selected .mood-label {
+  color: white;
+}
+
+.mood-emoji {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.mood-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.route-btn {
+  width: calc(100% - 36px);
+  margin: 10px 18px 0 18px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.route-btn:hover {
+  background: #1d4ed8;
+}
+
+.result-card {
+  background: white;
+  margin: 20px 18px 20px 18px;
+  padding: 18px 20px;
+  border-radius: 28px;
+  border: 2px solid #4caf50;
+  display: none;
+}
+
+.result-card.show {
+  display: block;
+}
+
+.result-card h4 {
+  color: #166534;
+  margin-bottom: 12px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* ========================================
+   بخش صفحه سوم: پروفایل و آمار (Profile)
+   ======================================== */
+.profile-card {
+  background: white;
+  margin: 20px 18px 18px 18px;
+  padding: 24px 20px;
+  border-radius: 28px;
+  text-align: center;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.02),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #edf2f7;
+}
+
+.avatar {
+  font-size: 4rem;
+  background: #e0e7ff;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  border: 3px solid #2563eb;
+}
+
+.username {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.user-email {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 16px;
+}
+
+.edit-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 40px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.stats-card {
+  background: white;
+  margin: 18px 18px;
+  padding: 18px;
+  border-radius: 28px;
+  border: 1px solid #edf2f7;
+}
+
+.stats-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 140px;
+  margin-bottom: 10px;
+}
+
+.bar {
+  width: 40px;
+  background: #4caf50;
+  border-radius: 12px 12px 0 0;
+  transition: height 0.3s;
+}
+
+.bar-label {
+  text-align: center;
+  font-size: 0.7rem;
+  margin-top: 8px;
+}
+
+.history-card {
+  background: white;
+  margin: 18px;
+  padding: 18px;
+  border-radius: 28px;
+  border: 1px solid #edf2f7;
+}
+
+.history-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.85rem;
+}
+
+.settings-card {
+  background: white;
+  margin: 18px;
+  padding: 18px;
+  border-radius: 28px;
+  border: 1px solid #edf2f7;
+  margin-bottom: 30px;
+}
+
+.settings-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.toggle {
+  width: 48px;
+  height: 26px;
+  background: #cbd5e1;
+  border-radius: 30px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.toggle.active {
+  background: #2563eb;
+}
+
+.toggle::after {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  transition: right 0.2s;
+}
+
+.toggle.active::after {
+  right: 23px;
+}
+
+/* ========================================
+   تنظیمات ریسپانسیو (موبایل)
+   ======================================== */
+@media (max-width: 550px) {
+  .emotions-row {
+    gap: 8px;
+  }
+  .emotion-item {
+    min-width: 55px;
+    padding: 8px 2px;
+  }
+  .emotion-emoji {
+    font-size: 1.7rem;
+  }
+  .emotion-label {
+    font-size: 0.65rem;
+  }
+  .header-title {
+    font-size: 1.1rem;
+  }
+  .info-card {
+    margin: 16px 14px 14px 14px;
+    padding: 16px;
+  }
+  .emotions-section {
+    margin: 4px 14px 20px 14px;
+  }
+  .bottom-nav {
+    padding: 8px 12px 18px;
+  }
+  .nav-item i {
+    font-size: 1.3rem;
+  }
+  .mood-row {
+    gap: 8px;
+  }
+  .mood-item {
+    min-width: 55px;
+    padding: 8px 2px;
+  }
+  .mood-emoji {
+    font-size: 1.7rem;
+  }
+  .bar {
+    width: 30px;
+  }
+}
+
+/* کانتینر نقشه - ارتفاع رو تنظیم کردم */
+.map-container {
+  width: 100%;
+  height: 55vh;
+  margin: 12px 15px;
+  border-radius: 28px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+#map {
+  height: 100%;
+  width: 100%;
+  background: #e0e7ff;
+  border-radius: 28px;
+}
+
+.info-card {
+  background: white;
+  margin: 20px 18px 18px 18px;
+  padding: 18px 20px;
+  border-radius: 28px;
+  border: 1px solid #edf2f7;
+}
+.info-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+}
+.info-card p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.emotions-section {
+  margin: 8px 18px 20px 18px;
+}
+.emotions-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.emotions-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.emotion-item {
+  flex: 1;
+  min-width: 60px;
+  background: white;
+  border-radius: 28px;
+  padding: 12px 4px;
+  text-align: center;
+  border: 1px solid #f0f2f5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.emotion-item:hover {
+  transform: translateY(-3px);
+  background: #fefce8;
+}
+.emotion-item.selected {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.emotion-item.selected .emotion-label {
+  color: white;
+}
+.emotion-emoji {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 6px;
+}
+.emotion-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 16px 20px;
+  border-top: 1px solid #eef2ff;
+  z-index: 20;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #5b6e8c;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-item i {
+  font-size: 1.5rem;
+  color: #5b6e8c;
+}
+.nav-item.active {
+  color: #2563eb;
+  font-weight: 700;
+}
+.nav-item.active i {
+  color: #2563eb;
+}
+
+@media (max-width: 550px) {
+  .emotion-item {
+    min-width: 55px;
+    padding: 8px 2px;
+  }
+  .emotion-emoji {
+    font-size: 1.7rem;
+  }
+  .map-container {
+    margin: 10px 12px;
+    height: 50vh;
+  }
+}

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <title>نقشه احساسات | همدل شهری</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css"
+    />
+    <script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <button class="icon-btn"><i class="fas fa-bars"></i></button>
+      <div class="header-title">
+        <i class="fas fa-map-marked-alt"></i> همدل شهری
+      </div>
+      <button class="icon-btn"><i class="fas fa-bell"></i></button>
+    </header>
+
+    <main class="main-content">
+      <div class="map-container">
+        <div id="map"></div>
+      </div>
+
+      <div class="info-card">
+        <h3><i class="fas fa-location-dot"></i> موقعیت انتخاب شده</h3>
+        <p id="selectedPlaceText">
+          📍 روی نقشه کلیک کنید تا احساس خود را برای آن نقطه ثبت کنید
+        </p>
+      </div>
+
+      <div class="emotions-section">
+        <div class="emotions-title">
+          <i class="fas fa-face-smile"></i> حس و حال خودت رو ثبت کن
+        </div>
+        <div class="emotions-row" id="emotionsRow">
+          <div class="emotion-item" data-emotion="شادی">
+            <span class="emotion-emoji">😄</span
+            ><span class="emotion-label">شادی</span>
+          </div>
+          <div class="emotion-item" data-emotion="خسته">
+            <span class="emotion-emoji">😫</span
+            ><span class="emotion-label">خسته</span>
+          </div>
+          <div class="emotion-item" data-emotion="عصبانی">
+            <span class="emotion-emoji">😠</span
+            ><span class="emotion-label">عصبانی</span>
+          </div>
+          <div class="emotion-item" data-emotion="غمگین">
+            <span class="emotion-emoji">😢</span
+            ><span class="emotion-label">غمگین</span>
+          </div>
+          <div class="emotion-item" data-emotion="آرام">
+            <span class="emotion-emoji">😌</span
+            ><span class="emotion-label">آرام</span>
+          </div>
+          <div class="emotion-item" data-emotion="پرانرژی">
+            <span class="emotion-emoji">🤩</span
+            ><span class="emotion-label">پرانرژی</span>
+          </div>
+        </div>
+        <p
+          id="feedbackMsg"
+          style="font-size: 0.7rem; margin-top: 12px; color: #475569"
+        >
+          <i class="fas fa-hand-peace"></i> ابتدا یک مکان را روی نقشه انتخاب
+          کنید
+        </p>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="page1.html" class="nav-item active"
+        ><i class="fas fa-home"></i><span>خانه</span></a
+      >
+      <a href="page2.html" class="nav-item"
+        ><i class="fas fa-compass"></i><span>کاوش</span></a
+      >
+      <a href="page3.html" class="nav-item"
+        ><i class="fas fa-user-circle"></i><span>پروفایل</span></a
+      >
+    </nav>
+
+    <script>
+      // api
+
+      const NESHAN_API_KEY = "web.5d448758ac204d4e9883e87c03a606b9";
+
+      let currentMarker = null;
+      let selectedLatLng = null;
+      let neshanMap = null;
+
+      // 1. راه‌اندازی نقشه با API نشون
+      function initMap() {
+        if (neshanMap) return;
+
+        neshanMap = new L.Map("map", {
+          key: NESHAN_API_KEY,
+          maptype: "neshan",
+          poi: true,
+          traffic: false,
+          center: [35.699756, 51.338076],
+          zoom: 13,
+        });
+
+        neshanMap.on("click", function (e) {
+          const lat = e.latlng.lat;
+          const lng = e.latlng.lng;
+          selectedLatLng = { lat, lng };
+
+          if (currentMarker) {
+            neshanMap.removeLayer(currentMarker);
+          }
+
+          currentMarker = L.marker([lat, lng], {
+            icon: L.divIcon({
+              className: "custom-marker",
+              html: "📍",
+              iconSize: [30, 30],
+              popupAnchor: [0, -15],
+            }),
+          }).addTo(neshanMap);
+
+          currentMarker
+            .bindPopup(`✅ موقعیت انتخاب شد<br>حالا یکی از احساسات را بزنید`)
+            .openPopup();
+
+          document.getElementById("selectedPlaceText").innerHTML =
+            `📍 موقعیت انتخاب شده: عرض ${lat.toFixed(5)} | طول ${lng.toFixed(5)}<br>⏳ در انتظار انتخاب احساس...`;
+          document.getElementById("feedbackMsg").innerHTML =
+            '<i class="fas fa-smile"></i> مکان انتخاب شد. حالا یک احساس را لمس کنید.';
+        });
+
+        const azadiMarker = L.marker([35.699756, 51.338076], {
+          icon: L.divIcon({
+            className: "custom-marker",
+            html: "⭐",
+            iconSize: [25, 25],
+          }),
+        }).addTo(neshanMap);
+        azadiMarker.bindPopup("میدان آزادی · ۴۲٪ احساس خستگی").openPopup();
+      }
+
+      function submitEmotion(emotionName) {
+        if (!selectedLatLng) {
+          document.getElementById("feedbackMsg").innerHTML =
+            '<i class="fas fa-exclamation-triangle"></i> لطفا ابتدا یک مکان روی نقشه انتخاب کنید';
+          setTimeout(() => {
+            if (!selectedLatLng)
+              document.getElementById("feedbackMsg").innerHTML =
+                '<i class="fas fa-hand-peace"></i> ابتدا یک مکان را روی نقشه انتخاب کنید';
+          }, 2000);
+          return;
+        }
+
+        const lat = selectedLatLng.lat.toFixed(5);
+        const lng = selectedLatLng.lng.toFixed(5);
+        document.getElementById("feedbackMsg").innerHTML =
+          `<i class="fas fa-check-circle"></i> احساس "${emotionName}" برای موقعیت (${lat}, ${lng}) ثبت شد!`;
+        document.getElementById("selectedPlaceText").innerHTML =
+          `📍 مکان انتخاب شده: عرض ${lat} | طول ${lng}<br> احساس ثبت شده: ${emotionName}`;
+
+        setTimeout(() => {
+          if (
+            document.getElementById("feedbackMsg").innerHTML.includes("ثبت شد")
+          ) {
+            document.getElementById("feedbackMsg").innerHTML =
+              '<i class="fas fa-hand-peace"></i> روی نقشه کلیک کنید و احساس خود را ثبت کنید';
+          }
+        }, 3000);
+      }
+
+      const emotionItems = document.querySelectorAll(".emotion-item");
+      emotionItems.forEach((item) => {
+        item.addEventListener("click", function () {
+          emotionItems.forEach((i) => i.classList.remove("selected"));
+          this.classList.add("selected");
+          const emotion = this.getAttribute("data-emotion");
+          submitEmotion(emotion);
+        });
+      });
+
+      window.addEventListener("load", function () {
+        initMap();
+      });
+    </script>
+  </body>
+</html>

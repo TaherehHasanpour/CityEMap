@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <title>همدل شهری | پروفایل من</title>
+    <link
+      rel="stylesheet"
+      href="
+    https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <button class="icon-btn" aria-label="بازگشت" onclick="history.back()">
+        <i class="fas fa-arrow-right"></i>
+      </button>
+      <div class="header-title">
+        <i class="fas fa-user-circle"></i> پروفایل من
+      </div>
+      <button class="icon-btn" aria-label="تنظیمات">
+        <i class="fas fa-ellipsis-h"></i>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <div class="profile-card">
+        <div class="avatar">👤</div>
+        <div class="username">طاهره حسن پور</div>
+        <div class="user-email">info@cityemap.com</div>
+        <button class="edit-btn">✏️ ویرایش پروفایل</button>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-title">
+          <i class="fas fa-chart-simple"></i> آمار احساسات (هفته جاری)
+        </div>
+        <div class="chart">
+          <div style="text-align: center">
+            <div class="bar" style="height: 50px; background: #4caf50"></div>
+            <div class="bar-label">شادی</div>
+          </div>
+          <div style="text-align: center">
+            <div class="bar" style="height: 65px; background: #2196f3"></div>
+            <div class="bar-label">آرامش</div>
+          </div>
+          <div style="text-align: center">
+            <div class="bar" style="height: 40px; background: #ff9800"></div>
+            <div class="bar-label">خسته</div>
+          </div>
+          <div style="text-align: center">
+            <div class="bar" style="height: 25px; background: #f44336"></div>
+            <div class="bar-label">عصبانیت</div>
+          </div>
+          <div style="text-align: center">
+            <div class="bar" style="height: 20px; background: #9c27b0"></div>
+            <div class="bar-label">غمگین</div>
+          </div>
+          <div style="text-align: center">
+            <div class="bar" style="height: 70px; background: #ffeb3b"></div>
+            <div class="bar-label">پرانرژی</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="history-card">
+        <div class="history-title">
+          <i class="fas fa-clock"></i> تاریخچه ثبت احساسات
+        </div>
+        <div class="history-item">
+          <span>امروز ۱۴:۳۰</span><span>میدان آزادی</span><span>😊 شادی</span>
+        </div>
+        <div class="history-item">
+          <span>دیروز ۱۸:۱۵</span><span>خیابان ولیعصر</span><span>😫 خسته</span>
+        </div>
+        <div class="history-item">
+          <span>۱۴۰۴/۰۲/۱۵</span><span>پارک ملت</span><span>😌 آرامش</span>
+        </div>
+        <div class="history-item">
+          <span>۱۴۰۴/۰۲/۱۴</span><span>ایستگاه مترو</span
+          ><span>😠 عصبانیت</span>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-title">
+          <i class="fas fa-sliders-h"></i> تنظیمات
+        </div>
+        <div class="setting-item">
+          <span>ثبت خودکار به صورت ناشناس</span>
+          <div class="toggle active" id="toggle1"></div>
+        </div>
+        <div class="setting-item">
+          <span>دریافت هشدارهای منطقه‌ای</span>
+          <div class="toggle active" id="toggle2"></div>
+        </div>
+        <div class="setting-item">
+          <span>حالت شب</span>
+          <div class="toggle" id="toggle3"></div>
+        </div>
+        <div class="setting-item">
+          <span>زبان</span
+          ><select style="padding: 6px 12px; border-radius: 20px">
+            <option>فارسی</option>
+            <option>English</option>
+          </select>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="page1.html" class="nav-item">
+        <i class="fas fa-home"></i>
+        <span>خانه</span>
+      </a>
+      <a href="page2.html" class="nav-item">
+        <i class="fas fa-compass"></i>
+        <span>کاوش</span>
+      </a>
+      <a href="page3.html" class="nav-item active">
+        <i class="fas fa-user-circle"></i>
+        <span>پروفایل</span>
+      </a>
+    </nav>
+
+    <script>
+      const toggles = document.querySelectorAll(".toggle");
+      toggles.forEach((toggle) => {
+        toggle.addEventListener("click", function () {
+          this.classList.toggle("active");
+        });
+      });
+    </script>
+  </body>
+</html>

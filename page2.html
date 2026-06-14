@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>همدل شهری | مسیریابی عاطفی</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <header class="app-header">
+        <button class="icon-btn" aria-label="بازگشت" onclick="history.back()">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+        <div class="header-title">
+            <i class="fas fa-route"></i> مسیریابی عاطفی
+        </div>
+        <button class="icon-btn" aria-label="تنظیمات">
+            <i class="fas fa-sliders-h"></i>
+        </button>
+    </header>
+
+    <main class="main-content">
+        <div class="search-card">
+            <div class="input-group">
+                <label><i class="fas fa-location-dot"></i> مبدأ</label>
+                <input type="text" id="origin" value="میدان آزادی، تهران">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-flag-checkered"></i> مقصد</label>
+                <input type="text" id="destination" value="دانشگاه تهران">
+            </div>
+        </div>
+
+        <div class="mood-section">
+            <div class="mood-title">
+                <i class="fas fa-face-smile"></i> احساس فعلی خود را انتخاب کنید
+            </div>
+            <div class="mood-row" id="moodRow">
+                <div class="mood-item" data-mood="شادی">
+                    <span class="mood-emoji">😄</span>
+                    <span class="mood-label">شادی</span>
+                </div>
+                <div class="mood-item" data-mood="خسته">
+                    <span class="mood-emoji">😫</span>
+                    <span class="mood-label">خسته</span>
+                </div>
+                <div class="mood-item" data-mood="عصبانی">
+                    <span class="mood-emoji">😠</span>
+                    <span class="mood-label">عصبانی</span>
+                </div>
+                <div class="mood-item" data-mood="غمگین">
+                    <span class="mood-emoji">😢</span>
+                    <span class="mood-label">غمگین</span>
+                </div>
+                <div class="mood-item" data-mood="آرام">
+                    <span class="mood-emoji">😌</span>
+                    <span class="mood-label">آرام</span>
+                </div>
+                <div class="mood-item selected" data-mood="پرانرژی">
+                    <span class="mood-emoji">🤩</span>
+                    <span class="mood-label">پرانرژی</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="route-btn" id="getRouteBtn">🔍 دریافت مسیر مناسب</button>
+
+        <div class="result-card" id="resultCard">
+            <h4><i class="fas fa-map-marked-alt"></i> مسیر پیشنهادی</h4>
+            <div class="result-row">
+                <span>⏱ زمان تقریبی:</span>
+                <span id="routeTime">۲۲ دقیقه</span>
+            </div>
+            <div class="result-row">
+                <span>📏 مسافت:</span>
+                <span id="routeDistance">۴.۳ کیلومتر</span>
+            </div>
+            <div class="result-row">
+                <span>😊 میزان آرامش مسیر:</span>
+                <span id="routeCalm">۹۰%</span>
+            </div>
+            <div class="result-row">
+                <span>🛣 عبور از:</span>
+                <span id="routePath">خیابان ولیعصر، پارک لاله</span>
+            </div>
+            <div style="margin-top: 16px; display: flex; gap: 12px;">
+                <button style="flex:1; background:#4caf50; border:none; padding:10px; border-radius:30px; color:white;">▶ شروع</button>
+                <button style="flex:1; background:#ff9800; border:none; padding:10px; border-radius:30px; color:white;">🔄 مسیر جایگزین</button>
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="page1.html" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>خانه</span>
+        </a>
+        <a href="page2.html" class="nav-item active">
+            <i class="fas fa-compass"></i>
+            <span>کاوش</span>
+        </a>
+        <a href="page3.html" class="nav-item">
+            <i class="fas fa-user-circle"></i>
+            <span>پروفایل</span>
+        </a>
+    </nav>
+
+    <script>
+        let selectedMood = 'پرانرژی';
+        const moodItems = document.querySelectorAll('.mood-item');
+        moodItems.forEach(item => {
+            item.addEventListener('click', function() {
+                moodItems.forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedMood = this.getAttribute('data-mood');
+            });
+        });
+
+        const routeData = {
+            'شادی': { time: '۲۰ دقیقه', distance: '۳.۹ کیلومتر', calm: '۸۵%', path: 'خیابان انقلاب، پل سیدخندان' },
+            'خسته': { time: '۲۵ دقیقه', distance: '۴.۸ کیلومتر', calm: '۸۸%', path: 'پارک لاله، خیابان کارگر' },
+            'عصبانی': { time: '۱۸ دقیقه', distance: '۴.۰ کیلومتر', calm: '۵۵%', path: 'بزرگراه چمران' },
+            'غمگین': { time: '۳۰ دقیقه', distance: '۵.۲ کیلومتر', calm: '۷۵%', path: 'بلوار کشاورز، پارک دانشجو' },
+            'آرام': { time: '۲۷ دقیقه', distance: '۵.۰ کیلومتر', calm: '۹۲%', path: 'خیابان طالقانی، باغ نگارستان' },
+            'پرانرژی': { time: '۲۲ دقیقه', distance: '۴.۳ کیلومتر', calm: '۹۰%', path: 'خیابان ولیعصر، پارک لاله' }
+        };
+
+        document.getElementById('getRouteBtn').addEventListener('click', function() {
+            const data = routeData[selectedMood];
+            document.getElementById('routeTime').innerText = data.time;
+            document.getElementById('routeDistance').innerText = data.distance;
+            document.getElementById('routeCalm').innerText = data.calm;
+            document.getElementById('routePath').innerText = data.path;
+            document.getElementById('resultCard').classList.add('show');
+        });
+    </script>
+</body>
+</html>
