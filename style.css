@@ -14,7 +14,7 @@ body {
   flex-direction: column;
 }
 
-/* ---------- هدر بالای اپ ---------- */
+
 .app-header {
   background: white;
   padding: 14px 20px;
@@ -56,13 +56,12 @@ body {
   color: transparent;
 }
 
-/* ---------- محتوای اصلی ---------- */
+
 .main-content {
   flex: 1;
   padding-bottom: 85px;
 }
 
-/* ---------- منوی پایین (مشترک همه صفحات) ---------- */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -107,9 +106,7 @@ body {
   font-weight: 900;
 }
 
-/* ========================================
-   بخش صفحه اول: نقشه اصلی (Home)
-   ======================================== */
+
 .map-container {
   width: 100%;
   height: 70vh;
@@ -162,7 +159,7 @@ body {
   z-index: 2;
 }
 
-/* کارت اطلاعات */
+
 .info-card {
   background: white;
   margin: 20px 18px 18px 18px;
@@ -191,7 +188,7 @@ body {
   margin-top: 6px;
 }
 
-/* بخش احساسات (مشترک صفحه 1 و 2) */
+
 .emotions-section {
   margin: 8px 18px 20px 18px;
 }
@@ -257,9 +254,7 @@ body {
   color: #334155;
 }
 
-/* ========================================
-   بخش صفحه دوم: مسیریابی عاطفی (Navigation)
-   ======================================== */
+
 .search-card {
   background: white;
   margin: 20px 18px 18px 18px;
@@ -398,9 +393,7 @@ body {
   border-bottom: 1px solid #f0f0f0;
 }
 
-/* ========================================
-   بخش صفحه سوم: پروفایل و آمار (Profile)
-   ======================================== */
+
 .profile-card {
   background: white;
   margin: 20px 18px 18px 18px;
@@ -561,9 +554,7 @@ body {
   right: 23px;
 }
 
-/* ========================================
-   تنظیمات ریسپانسیو (موبایل)
-   ======================================== */
+
 @media (max-width: 550px) {
   .emotions-row {
     gap: 8px;
@@ -609,7 +600,7 @@ body {
   }
 }
 
-/* کانتینر نقشه - ارتفاع رو تنظیم کردم */
+
 .map-container {
   width: 100%;
   height: 55vh;
