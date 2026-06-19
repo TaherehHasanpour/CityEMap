@@ -48,4 +48,5 @@ db.serialize(() => {
   console.log('✅ دیتابیس و جدول‌ها آماده شدند.');
 });
 
+
 module.exports = db;
