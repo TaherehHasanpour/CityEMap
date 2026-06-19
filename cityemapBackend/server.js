@@ -4,16 +4,15 @@ const dotenv = require('dotenv');
 const db = require('./database');
 
 dotenv.config();
-////
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 
-// ==========================================
-// 📦 مسیر batch (دسته‌ای) - برای داده‌های آفلاین
-// ==========================================
+
+//  مسیر batch (دسته‌ای) - برای داده‌های آفلاین
 app.post("/api/emotions/batch", (req, res) => {
   const { records } = req.body;
 
@@ -57,9 +56,7 @@ app.post("/api/emotions/batch", (req, res) => {
   }, 1000);
 });
 
-// ==========================================
-// 🧠 API: ثبت احساس جدید
-// ==========================================
+//  API: ثبت احساس جدید
 app.post('/api/emotion', (req, res) => {
   const { 
     emotion, 
@@ -127,9 +124,8 @@ app.post('/api/emotion', (req, res) => {
   }
 });
 
-// ==========================================
-// 📋 دریافت تاریخچه یک کاربر بر اساس شماره موبایل
-// ==========================================
+
+// دریافت تاریخچه یک کاربر بر اساس شماره موبایل
 app.get('/api/emotions/phone/:phone', (req, res) => {
   const { phone } = req.params;
   const { limit = 20 } = req.query;
@@ -174,9 +170,8 @@ app.get('/api/emotions/phone/:phone', (req, res) => {
   });
 });
 
-// ==========================================
-// 📊 API: دریافت احساسات یک منطقه (با شعاع)
-// ==========================================
+
+//  API: دریافت احساسات یک منطقه (با شعاع)
 app.get('/api/emotions/nearby', (req, res) => {
   const { lat, lng, radius = 500 } = req.query;
 
@@ -232,9 +227,8 @@ app.get('/api/emotions/nearby', (req, res) => {
   });
 });
 
-// ==========================================
-// 📈 API: دریافت آمار کلی احساسات
-// ==========================================
+
+//  API: دریافت آمار کلی احساسات
 app.get('/api/emotions/stats', (req, res) => {
   const query = `
     SELECT 
@@ -269,9 +263,8 @@ app.get('/api/emotions/stats', (req, res) => {
   });
 });
 
-// ==========================================
-// 🏥 API: بررسی سلامت سرویس
-// ==========================================
+
+//  API: بررسی سلامت سرویس
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
@@ -280,9 +273,8 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// ==========================================
-// 🚀 راه‌اندازی سرور
-// ==========================================
+
+//  راه‌اندازی سرور
 app.listen(PORT, () => {
   console.log(`✅ سرور CityEmap در حال اجرا روی پورت ${PORT}`);
   console.log(`📌 آدرس: http://localhost:${PORT}`);
