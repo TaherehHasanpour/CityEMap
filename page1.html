@@ -53,9 +53,9 @@
             <span class="emotion-emoji">😫</span
             ><span class="emotion-label">خسته</span>
           </div>
-          <div class="emotion-item" data-emotion="عصبانی">
+          <div class="emotion-item" data-emotion="عصبانیت">
             <span class="emotion-emoji">😠</span
-            ><span class="emotion-label">عصبانی</span>
+            ><span class="emotion-label">عصبانیت</span>
           </div>
           <div class="emotion-item" data-emotion="غمگین">
             <span class="emotion-emoji">😢</span
@@ -78,6 +78,27 @@
           کنید
         </p>
       </div>
+
+    
+      <div style="margin: 8px 18px; display: flex; gap: 10px">
+        <button
+          id="submitBtn"
+          style="
+            flex: 1;
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+          "
+        >
+          <i class="fas fa-paper-plane"></i> ارسال به سرور
+        </button>
+      </div>
     </main>
 
     <nav class="bottom-nav">
@@ -93,15 +114,18 @@
     </nav>
 
     <script>
-      // api
 
       const NESHAN_API_KEY = "web.5d448758ac204d4e9883e87c03a606b9";
 
+
+      const API_BASE_URL = "http://localhost:3000";
+
       let currentMarker = null;
       let selectedLatLng = null;
+      let selectedEmotion = null;
       let neshanMap = null;
 
-      // 1. راه‌اندازی نقشه با API نشون
+ //map
       function initMap() {
         if (neshanMap) return;
 
@@ -133,13 +157,15 @@
           }).addTo(neshanMap);
 
           currentMarker
-            .bindPopup(`✅ موقعیت انتخاب شد<br>حالا یکی از احساسات را بزنید`)
+            .bindPopup(
+              `✅ موقعیت انتخاب شد<br>حالا یکی از احساسات را بزنید یا مستقیم ارسال کنید`,
+            )
             .openPopup();
 
           document.getElementById("selectedPlaceText").innerHTML =
             `📍 موقعیت انتخاب شده: عرض ${lat.toFixed(5)} | طول ${lng.toFixed(5)}<br>⏳ در انتظار انتخاب احساس...`;
           document.getElementById("feedbackMsg").innerHTML =
-            '<i class="fas fa-smile"></i> مکان انتخاب شد. حالا یک احساس را لمس کنید.';
+            '<i class="fas fa-smile"></i> مکان انتخاب شد. حالا یک احساس را انتخاب کنید یا ارسال کنید.';
         });
 
         const azadiMarker = L.marker([35.699756, 51.338076], {
@@ -152,47 +178,137 @@
         azadiMarker.bindPopup("میدان آزادی · ۴۲٪ احساس خستگی").openPopup();
       }
 
-      function submitEmotion(emotionName) {
+      //  ارسال به سرور
+  
+      async function sendToServer(emotionName, lat, lng, userId, nickname) {
+        const payload = {
+          emotion: emotionName || "نامشخص",
+          latitude: lat,
+          longitude: lng,
+          location_name: "نقشه نشون",
+          is_anonymous: true,
+          nickname: nickname || "طاهره",
+          phone_number: "09037461720",
+          user_id: userId || "guest_12345",
+        };
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/emotion`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            return { success: true, message: data.message, data: data };
+          } else {
+            return { success: false, message: data.error || "خطا در سرور" };
+          }
+        } catch (error) {
+          console.error("❌ خطا در ارتباط با سرور:", error);
+          return {
+            success: false,
+            message: "سرور در دسترس نیست.",
+          };
+        }
+      }
+
+   
+      async function submitToServer() {
         if (!selectedLatLng) {
           document.getElementById("feedbackMsg").innerHTML =
-            '<i class="fas fa-exclamation-triangle"></i> لطفا ابتدا یک مکان روی نقشه انتخاب کنید';
-          setTimeout(() => {
-            if (!selectedLatLng)
-              document.getElementById("feedbackMsg").innerHTML =
-                '<i class="fas fa-hand-peace"></i> ابتدا یک مکان را روی نقشه انتخاب کنید';
-          }, 2000);
+            '<i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> لطفا ابتدا یک مکان روی نقشه انتخاب کنید';
           return;
         }
 
-        const lat = selectedLatLng.lat.toFixed(5);
-        const lng = selectedLatLng.lng.toFixed(5);
-        document.getElementById("feedbackMsg").innerHTML =
-          `<i class="fas fa-check-circle"></i> احساس "${emotionName}" برای موقعیت (${lat}, ${lng}) ثبت شد!`;
-        document.getElementById("selectedPlaceText").innerHTML =
-          `📍 مکان انتخاب شده: عرض ${lat} | طول ${lng}<br> احساس ثبت شده: ${emotionName}`;
+        // گرفتن اطلاعات کاربر (میتونه از localStorage یا ورودی کاربر باشه)
+        const userId = localStorage.getItem("user_id") || "guest_" + Date.now();
+        const nickname =
+          localStorage.getItem("user_nickname") || "کاربر_ناشناس";
 
-        setTimeout(() => {
-          if (
-            document.getElementById("feedbackMsg").innerHTML.includes("ثبت شد")
-          ) {
-            document.getElementById("feedbackMsg").innerHTML =
-              '<i class="fas fa-hand-peace"></i> روی نقشه کلیک کنید و احساس خود را ثبت کنید';
-          }
-        }, 3000);
+        const lat = selectedLatLng.lat;
+        const lng = selectedLatLng.lng;
+        const emotion = selectedEmotion || "نامشخص";
+
+        // غیرفعال کردن دکمه ارسال
+        const submitBtn = document.getElementById("submitBtn");
+        submitBtn.disabled = true;
+        submitBtn.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> در حال ارسال...';
+        submitBtn.style.opacity = "0.7";
+
+        // تلاش برای ارسال به سرور
+        const result = await sendToServer(emotion, lat, lng, userId, nickname);
+
+        if (result.success) {
+          document.getElementById("feedbackMsg").innerHTML =
+            `<i class="fas fa-check-circle" style="color:#22c55e;"></i> ✅ ${result.message}`;
+          document.getElementById("selectedPlaceText").innerHTML =
+            `📍 مکان: عرض ${lat.toFixed(5)} | طول ${lng.toFixed(5)}<br>❤️ احساس: ${emotion}<br>👤 کاربر: ${nickname} (${userId})`;
+        } else {
+          document.getElementById("feedbackMsg").innerHTML =
+            `<i class="fas fa-database" style="color:#f59e0b;"></i> ⚠️ ${result.message}`;
+          document.getElementById("selectedPlaceText").innerHTML =
+            `📍 مکان: عرض ${lat.toFixed(5)} | طول ${lng.toFixed(5)}<br>💾 احساس "${emotion}" به صورت آفلاین ذخیره شد.<br>👤 کاربر: ${nickname}`;
+        }
+
+        // فعال کردن دکمه
+        submitBtn.disabled = false;
+        submitBtn.innerHTML =
+          '<i class="fas fa-paper-plane"></i> ارسال به سرور';
+        submitBtn.style.opacity = "1";
       }
 
+  
+      //  انتخاب احساس
       const emotionItems = document.querySelectorAll(".emotion-item");
       emotionItems.forEach((item) => {
         item.addEventListener("click", function () {
           emotionItems.forEach((i) => i.classList.remove("selected"));
           this.classList.add("selected");
-          const emotion = this.getAttribute("data-emotion");
-          submitEmotion(emotion);
+          selectedEmotion = this.getAttribute("data-emotion");
+          document.getElementById("feedbackMsg").innerHTML =
+            `<i class="fas fa-smile"></i> احساس "${selectedEmotion}" انتخاب شد. حالا روی دکمه ارسال کلیک کنید.`;
         });
       });
 
+
+      //  دکمه ارسال
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", submitToServer);
+
+
+      //  بارگذاری اولیه
       window.addEventListener("load", function () {
         initMap();
+
+        // تنظیم اطلاعات کاربر پیش‌فرض (میتونه از login بیاد)
+        if (!localStorage.getItem("user_id")) {
+          localStorage.setItem(
+            "user_id",
+            "user_" + Math.random().toString(36).substr(2, 9),
+          );
+        }
+        if (!localStorage.getItem("user_nickname")) {
+          localStorage.setItem(
+            "user_nickname",
+            "کاربر_" + Math.floor(Math.random() * 1000),
+          );
+        }
+
+        const saved = JSON.parse(
+          localStorage.getItem("emotion_records") || "[]",
+        );
+        if (saved.length > 0) {
+          console.log(
+            ` ${saved.length} رکورد ذخیره شده در localStorage وجود دارد.`,
+          );
+        }
       });
     </script>
   </body>

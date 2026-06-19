@@ -9,8 +9,7 @@
     <title>همدل شهری | پروفایل من</title>
     <link
       rel="stylesheet"
-      href="
-    https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
     />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -35,54 +34,27 @@
         <button class="edit-btn">✏️ ویرایش پروفایل</button>
       </div>
 
-      <div class="stats-card">
+      <!-- آمار احساسات (داینامیک) -->
+      <div class="stats-card" id="statsCard">
         <div class="stats-title">
           <i class="fas fa-chart-simple"></i> آمار احساسات (هفته جاری)
         </div>
-        <div class="chart">
-          <div style="text-align: center">
-            <div class="bar" style="height: 50px; background: #4caf50"></div>
-            <div class="bar-label">شادی</div>
-          </div>
-          <div style="text-align: center">
-            <div class="bar" style="height: 65px; background: #2196f3"></div>
-            <div class="bar-label">آرامش</div>
-          </div>
-          <div style="text-align: center">
-            <div class="bar" style="height: 40px; background: #ff9800"></div>
-            <div class="bar-label">خسته</div>
-          </div>
-          <div style="text-align: center">
-            <div class="bar" style="height: 25px; background: #f44336"></div>
-            <div class="bar-label">عصبانیت</div>
-          </div>
-          <div style="text-align: center">
-            <div class="bar" style="height: 20px; background: #9c27b0"></div>
-            <div class="bar-label">غمگین</div>
-          </div>
-          <div style="text-align: center">
-            <div class="bar" style="height: 70px; background: #ffeb3b"></div>
-            <div class="bar-label">پرانرژی</div>
-          </div>
+        <div id="statsContainer">
+          <p style="text-align: center; color: #888; padding: 20px">
+            <i class="fas fa-spinner fa-spin"></i> در حال بارگذاری آمار...
+          </p>
         </div>
       </div>
 
-      <div class="history-card">
+      <!-- تاریخچه ثبت احساسات (داینامیک) -->
+      <div class="history-card" id="historyCard">
         <div class="history-title">
           <i class="fas fa-clock"></i> تاریخچه ثبت احساسات
         </div>
-        <div class="history-item">
-          <span>امروز ۱۴:۳۰</span><span>میدان آزادی</span><span>😊 شادی</span>
-        </div>
-        <div class="history-item">
-          <span>دیروز ۱۸:۱۵</span><span>خیابان ولیعصر</span><span>😫 خسته</span>
-        </div>
-        <div class="history-item">
-          <span>۱۴۰۴/۰۲/۱۵</span><span>پارک ملت</span><span>😌 آرامش</span>
-        </div>
-        <div class="history-item">
-          <span>۱۴۰۴/۰۲/۱۴</span><span>ایستگاه مترو</span
-          ><span>😠 عصبانیت</span>
+        <div id="historyContainer">
+          <p style="text-align: center; color: #888; padding: 20px">
+            <i class="fas fa-spinner fa-spin"></i> در حال بارگذاری تاریخچه...
+          </p>
         </div>
       </div>
 
@@ -128,12 +100,197 @@
     </nav>
 
     <script>
+      //  آدرس سرور
+      const API_BASE_URL = "http://localhost:3000";
+
+      // دریافت و نمایش آمار احساسات
+      async function loadStats() {
+        const container = document.getElementById("statsContainer");
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/emotions/stats`);
+          const data = await response.json();
+
+          if (!data.success) {
+            container.innerHTML = `
+              <p style="text-align: center; color: #ef4444; padding: 20px;">
+                <i class="fas fa-exclamation-triangle"></i> خطا در دریافت آمار
+              </p>
+            `;
+            return;
+          }
+
+          const stats = data.stats;
+          const total = data.total;
+
+          if (total === 0) {
+            container.innerHTML = `
+              <p style="text-align: center; color: #888; padding: 20px;">
+                <i class="fas fa-info-circle"></i> هنوز هیچ احساسی ثبت نشده است.
+              </p>
+            `;
+            return;
+          }
+
+          // رنگ‌های هر احساس
+          const colors = {
+            شادی: "#4caf50",
+            آرامش: "#2196f3",
+            خستگی: "#ff9800",
+            عصبانیتت: "#f44336",
+            غمگین: "#9c27b0",
+            پرانرژی: "#ffeb3b",
+            اضطراب: "#e91e63",
+          };
+
+          // لیست مرتب شده احساسات
+          const sortedEmotions = [
+            "شادی",
+            "آرامش",
+            "خستگی",
+            "عصبانیتت",
+            "غمگین",
+            "پرانرژی",
+            "اضطراب",
+          ];
+
+          let chartHTML = `<div class="chart">`;
+          sortedEmotions.forEach((emotion) => {
+            const count = stats[emotion]?.count || 0;
+            const percentage = stats[emotion]?.percentage || 0;
+            const height = total > 0 ? Math.max(5, (count / total) * 100) : 5;
+            const color = colors[emotion] || "#cccccc";
+
+            chartHTML += `
+              <div style="text-align: center; flex:1;">
+                <div class="bar" style="height: ${height}px; background: ${color};"></div>
+                <div class="bar-label">${emotion}</div>
+                <div style="font-size: 0.6rem; color: #888;">${count}</div>
+              </div>
+            `;
+          });
+          chartHTML += `</div>`;
+          chartHTML += `
+            <div style="text-align: center; font-size: 0.7rem; color: #888; margin-top: 8px;">
+              مجموع ثبت‌ها: ${total} احساس
+            </div>
+          `;
+
+          container.innerHTML = chartHTML;
+        } catch (error) {
+          console.error("❌ خطا در دریافت آمار:", error);
+          container.innerHTML = `
+            <p style="text-align: center; color: #ef4444; padding: 20px;">
+              <i class="fas fa-exclamation-triangle"></i> خطا در ارتباط با سرور
+            </p>
+          `;
+        }
+      }
+
+      // 📋 دریافت و نمایش تاریخچه احساسات
+      async function loadHistory() {
+        const container = document.getElementById("historyContainer");
+
+        try {
+          // دریافت ۱۰ احساس آخر از نزدیک میدان آزادی
+          const response = await fetch(
+            `${API_BASE_URL}/api/emotions/nearby?lat=35.699756&lng=51.338076&radius=5000`,
+          );
+          const data = await response.json();
+
+          if (!data.success) {
+            container.innerHTML = `
+              <p style="text-align: center; color: #ef4444; padding: 20px;">
+                <i class="fas fa-exclamation-triangle"></i> خطا در دریافت تاریخچه
+              </p>
+            `;
+            return;
+          }
+
+          const records = data.records || [];
+
+          if (records.length === 0) {
+            container.innerHTML = `
+              <p style="text-align: center; color: #888; padding: 20px;">
+                <i class="fas fa-info-circle"></i> هنوز هیچ احساسی ثبت نشده است.
+              </p>
+            `;
+            return;
+          }
+
+          // نمایش ۱۰ رکورد آخر
+          const displayRecords = records.slice(0, 10);
+
+          let historyHTML = "";
+          const emotionEmojis = {
+            شادی: "😄",
+            آرامش: "😌",
+            خستگی: "😫",
+            عصبانیتت: "😠",
+            غمگین: "😢",
+            پرانرژی: "🤩",
+            اضطراب: "😰",
+          };
+
+          displayRecords.forEach((record) => {
+            const date = new Date(record.created_at);
+            const timeStr = date.toLocaleString("fa-IR", {
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const emoji = emotionEmojis[record.emotion] || "😐";
+            const location =
+              record.location_name ||
+              `${record.latitude.toFixed(4)}, ${record.longitude.toFixed(4)}`;
+
+            historyHTML += `
+              <div class="history-item">
+                <span>${timeStr}</span>
+                <span>${location}</span>
+                <span>${emoji} ${record.emotion}</span>
+              </div>
+            `;
+          });
+
+          container.innerHTML = historyHTML;
+        } catch (error) {
+          console.error("❌ خطا در دریافت تاریخچه:", error);
+          container.innerHTML = `
+            <p style="text-align: center; color: #ef4444; padding: 20px;">
+              <i class="fas fa-exclamation-triangle"></i> خطا در ارتباط با سرور
+            </p>
+          `;
+        }
+      }
+
+      //  بارگذاری همه داده‌ها
+      async function loadAllData() {
+        await Promise.all([loadStats(), loadHistory()]);
+      }
+
+      //  اتصال دکمه‌های توگل
       const toggles = document.querySelectorAll(".toggle");
       toggles.forEach((toggle) => {
         toggle.addEventListener("click", function () {
           this.classList.toggle("active");
         });
       });
+
+      //  بارگذاری صفحه
+      document.addEventListener("DOMContentLoaded", loadAllData);
+
+      // دکمه رفرش (با کلیک روی آیکون تنظیمات)
+      document
+        .querySelector(".app-header .icon-btn:last-child")
+        ?.addEventListener("click", function () {
+          loadAllData();
+          this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+          setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-ellipsis-h"></i>';
+          }, 1000);
+        });
     </script>
   </body>
 </html>
